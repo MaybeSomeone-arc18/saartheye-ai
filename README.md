@@ -2,9 +2,9 @@
 
 A browser prototype exploring local object detection and spoken object/direction cues and optional tones for blind and low-vision users. It is not a safety device, a mobility aid validated for independent use, or a replacement for a cane. It has not been tested with blind users.
 
-[Existing main demo](https://saartheye-ai.vercel.app/) - the public demo may differ from this review branch.
+[Live demo](https://saartheye-ai.vercel.app/) - the deployed build may lag this repo.
 
-## What this branch implements
+## What it does
 
 - React 19, Vite, TensorFlow.js 4.22 and COCO-SSD 2.2.3 (`lite_mobilenet_v2`). Model loading, warm-up and inference run in a dedicated module worker. Transferable ImageBitmap frames keep the UI thread separate. Worker inference uses WebGL where available, with CPU fallback. Worker/ImageBitmap support is required; no blocking main-thread fallback is silently used. It does not use YOLO or a phone NPU.
 - Camera permission and a rear-camera preference, with a 640x480 capture request. The actual resolution is browser/device dependent.
@@ -61,7 +61,6 @@ Two short OnePlus Nord 2 5G clips show about 3.5-3.7 completed detections/s, rol
 
 A scoped native Android camera-to-bundled-model-to-stereo/haptic pipeline, device benchmarking, better tracking and alert evaluation, then consented accessibility feedback in a safe setting. Hardware acceleration and sub-15 ms latency are not promised.
 
-
 ## Detector comparison review
 
 Light remains the default (COCO-SSD lite, TensorFlow.js WebGL/CPU). Balanced uses official YOLOX-Tiny ONNX (20.2 MB); Accuracy uses YOLOX-M (101.3 MB). YOLOX and its official release weights are Apache-2.0, Megvii 2021-2022. ONNX Runtime Web 1.23.2 is MIT. License texts are in public. YOLOX runs single-threaded WASM in a dedicated worker, with BGR 0-255 top-left letterboxing and class-agnostic NMS to reduce duplicate cross-class boxes. No Snapdragon NPU or WebGPU use is claimed.
@@ -74,10 +73,7 @@ Small smoke test: seven COCO training photos and one owner screenshot, not held-
 
 Same desktop test environment, fake camera standalone: Tiny 2.8 detections/s, p50/p95 310/434 ms (35 samples); M 0.3/s, 2932/3015 ms (4); lite 0.9/s, 1086/1310 ms (11). Software-GPU limitations and unequal sample sizes matter. These are not M4 Air, Nord 2 or iQOO phone results. Actual devices must run comparison and standalone tests before selection. M is a slow explicit experiment, not navigation-ready.
 
-Strongest present use case: supervised indoor object-location research using spoken left/right/ahead cues. It is not reliable collision avoidance, distance measurement, or validated independent navigation. Office Kit can mirror the phone demo to a paired computer; inference remains on the phone. Deeper laptop inference via Office Kit is a proposal, not implemented camera transport.
+Strongest present use case: supervised indoor object-location research using spoken left/right/ahead cues. It is not reliable collision avoidance, distance measurement, or validated independent navigation. Deeper laptop inference via Office Kit is a proposal, not implemented camera transport.
 
 Hybrid is an opt-in experiment: fresh-frame lite detections, with Tiny replacing one pass about every 1.2 seconds. It does not merge old Tiny boxes onto newer video frames. Presence cues only, no approach warnings, because cross-detector box changes can create false growth. Test Mac and phone rather than assuming this is better than Tiny alone. On the software-GPU test, Hybrid 1.3/s p50/p95 462/1248ms (16 samples), Tiny standalone 3.1/s 289/334ms (36). Uncontrolled smoke test, not physical-device evidence. YOLOX tracker gate matches its 0.35 score threshold; this admits more labels and also more false positives than lite's 0.5 gate.
 
-Publication: work-in-progress commits on finale-polish-review use [saartheye-wip] and are skipped by the preview ignore rule; final untagged commits deploy after a clean checkout/test/lint/build. Main and production branch are not edited by review work.
-
-Ready review: hybrid presence experiment and matching YOLOX score gates. All physical-device selection remains provisional.
